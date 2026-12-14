@@ -112,10 +112,44 @@
     display: none; margin-top: 16px; padding: 18px; border-radius: 14px;
     background: #ecfdf5; border: 2px solid var(--green); color: #065f46; text-align: center;
   }
+
+  /* 20문제 완료 인증서 스타일 */
+  .cert-modal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+    z-index: 9999; align-items: center; justify-content: center; padding: 16px;
+  }
+  .cert-modal.show { display: flex; }
+  .cert-card {
+    background: #fffdf7; border: 10px double #b91c1c; border-radius: 18px;
+    max-width: 620px; width: 100%; padding: 34px 28px; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35); position: relative;
+  }
+  .cert-card h2 {
+    margin: 0 0 8px; font-size: 1.9rem; color: #991b1b; letter-spacing: 2px;
+  }
+  .cert-subtitle { font-size: 1rem; color: #166534; font-weight: 700; margin-bottom: 18px; }
+  .cert-body {
+    font-size: 1.05rem; line-height: 1.8; color: #1f2937; margin: 16px 0 22px;
+  }
+  .cert-info {
+    display: inline-block; background: #fef3c7; border: 1.5px solid #d97706;
+    border-radius: 10px; padding: 10px 22px; font-weight: 800; color: #92400e; margin-bottom: 16px;
+  }
+  .cert-seal {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 78px; height: 78px; border-radius: 50%;
+    border: 3px solid #b91c1c; color: #b91c1c; font-weight: 900; font-size: 0.85rem;
+    transform: rotate(-10deg); margin: 8px auto 16px;
+  }
+  .cert-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
   footer { text-align: center; margin: 28px 0 16px; font-size: 0.85rem; color: var(--muted); }
+
   @media print {
-    .top-controls, .teacher-panel, .q-actions, .page-tabs, #submitArea { display: none !important; }
-    .page-section { display: block !important; page-break-after: always; }
+    body * { visibility: hidden; }
+    .cert-modal.show, .cert-modal.show * { visibility: visible; }
+    .cert-modal.show { position: static; background: none; padding: 0; }
+    .cert-actions { display: none !important; }
   }
 </style>
 </head>
@@ -126,7 +160,7 @@
   <div class="header-card">
     <div>
       <h1>🎄 圣诞快乐! 크리스마스 세계 여행 탈출</h1>
-      <p>총 20문항 + 성탄 대문 최종 비밀번호 | 힌트·정답 확인 후 교사 구글 시트로 제출하세요.</p>
+      <p>총 20문항 + 성탄 대문 최종 비밀번호 | 20문제를 모두 풀면 <strong>수료 인증서</strong>가 발급됩니다!</p>
     </div>
     <svg width="78" height="78" viewBox="0 0 100 100" aria-label="크리스마스 트리">
       <polygon points="50,8 22,42 36,42 16,72 84,72 64,42 78,42" fill="#22c55e"/>
@@ -151,17 +185,12 @@
     </div>
   </div>
 
-  <!-- 교사용 설정 패널 (exec 입력 제거!) -->
+  <!-- 교사용 설정 패널 -->
   <div id="teacherPanel" class="teacher-panel">
     <h3 style="margin:0 0 10px; color:#991b1b;">👩‍🏫 교사용 간편 배부 (이메일만 입력!)</h3>
     <div style="margin-bottom:12px; padding:10px 12px; background:#fef2f2; border-radius:10px; font-size:0.88rem; color:#7f1d1d;">
-      다른 선생님들도 별도의 <code>exec</code> 주소나 스크립트 설정 없이 <strong>본인 구글 이메일만 입력</strong>하고 QR을 생성하면 됩니다.<br>
-      학생이 제출하면 아래 시트(사본 복사 가능)에 선생님 이메일별 탭이 자동으로 생성되어 결과가 모입니다.
-    </div>
-    <div style="margin-bottom:14px;">
-      <a href="https://docs.google.com/spreadsheets/d/1MK6iaYAhTdJgVn0B11C8yy1H2ALGJcvtypdhwrcr64I/copy?usp=sharing" target="_blank" class="btn btn-gold">
-        📑 선생님용 결과 시트 사본 만들기
-      </a>
+      다른 선생님들도 별도의 <code>exec</code> 주소 입력 없이 <strong>본인 구글 이메일만 입력</strong>하고 QR을 생성하면 됩니다.<br>
+      학생이 제출하면 학급별 시트(예: <code>3학년3반</code>)에 자동으로 분류되어 저장됩니다.
     </div>
     <div class="field" style="max-width:420px;">
       <label>교사 구글 이메일</label>
@@ -170,6 +199,12 @@
     <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
       <button class="btn btn-green" onclick="generateQR()">📲 학생 배부용 QR 코드 생성</button>
       <button class="btn btn-outline" onclick="copyShareLink()">🔗 배부 링크 복사</button>
+      <a id="openResultSheetBtn" href="https://docs.google.com/spreadsheets/d/1MK6iaYAhTdJgVn0B11C8yy1H2ALGJcvtypdhwrcr64I/edit?gid=0#gid=0" target="_blank" class="btn btn-red">
+        📊 결과 시트 바로가기
+      </a>
+      <a href="https://docs.google.com/spreadsheets/d/1MK6iaYAhTdJgVn0B11C8yy1H2ALGJcvtypdhwrcr64I/copy?usp=sharing" target="_blank" class="btn btn-gold">
+        📑 시트 사본 만들기
+      </a>
     </div>
     <div id="qrArea" class="qr-wrapper">
       <p style="margin:0 0 10px; font-size:0.92rem; font-weight:700; color:#166534;">
@@ -177,6 +212,11 @@
       </p>
       <img id="qrImage" src="" alt="학생 배부용 QR 코드">
       <div id="shareUrlText" style="margin-top:10px; font-size:0.82rem; color:#4b5563; word-break:break-all;"></div>
+      <div style="margin-top:12px;">
+        <a href="https://docs.google.com/spreadsheets/d/1MK6iaYAhTdJgVn0B11C8yy1H2ALGJcvtypdhwrcr64I/edit?gid=0#gid=0" target="_blank" class="btn btn-red" style="font-size:0.88rem;">
+          📊 지금 학생 제출 결과 시트 열기
+        </a>
+      </div>
     </div>
   </div>
 
@@ -185,7 +225,7 @@
     <div class="info-grid">
       <div class="field">
         <label>학번</label>
-        <input type="text" id="studentId" placeholder="예: 10101" required>
+        <input type="text" id="studentId" placeholder="예: 3333 또는 30333" required>
       </div>
       <div class="field">
         <label>이름</label>
@@ -215,7 +255,7 @@
       <button class="btn btn-outline" onclick="showPage(2)">2페이지 ▶</button>
     </div>
     <button class="btn btn-green" style="font-size:1.1rem; padding:13px 32px;" onclick="submitWorksheet()">
-      🚀 문제 제출하고 결과 전송하기
+      🚀 문제 제출하고 인증서 받기
     </button>
     <div id="resultBanner" class="result-banner"></div>
   </div>
@@ -225,9 +265,31 @@
   </footer>
 </div>
 
+<!-- 20문제 완료 인증서 모달 -->
+<div id="certModal" class="cert-modal">
+  <div class="cert-card">
+    <h2>📜 수 료 인 증 서</h2>
+    <div class="cert-subtitle">圣诞快乐! 크리스마스 세계 여행 방탈출 완료</div>
+    <div class="cert-info" id="certStudentInfo">10101 홍길동</div>
+    <div class="cert-body">
+      위 학생은 <strong>「크리스마스 세계 여행 탈출」</strong><br>
+      온라인 활동지의 20문항을 모두 성실히 완료하였기에<br>
+      이 인증서를 수여합니다.<br>
+      <span style="display:block; margin-top:10px; font-size:0.95rem; color:#166534;">
+        <strong id="certScoreText">점수: 0 / 21</strong> · <span id="certDateText"></span>
+      </span>
+    </div>
+    <div class="cert-seal">성탄탈출<br>완료인증</div>
+    <div class="cert-actions">
+      <button class="btn btn-gold" onclick="window.print()">🖨️ 인증서 인쇄 / PDF 저장</button>
+      <button class="btn btn-outline" onclick="closeCert()">닫기</button>
+    </div>
+  </div>
+</div>
+
 <script>
-// ★ 선생님(신윤기 선생님)의 Google Apps Script 웹 앱 URL을 아래에 한 번만 넣어주세요!
-const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx40yRsT0kdQzXpVhE884joRc6qR-V-Oo7_Jre3_jhVppmqK9Ea6S9UR0R7ENSZarYF/exec';
+// ★ 중요: 아래에 선생님의 실제 Google Apps Script 웹 앱 전체 /exec 주소를 넣어주세요!
+const DEFAULT_SCRIPT_URL = '여기에_선생님_전체_exec_주소를_붙여넣으세요';
 
 const questions = [
   { id: 1, page: 1, cat: '표현', type: 'text', q: "'너(你)'의 존칭어를 한어병음으로 쓰세요. (철자 3개)", ansList: ['nin', 'nín', '您'], ansDisplay: 'nin / nín / 您', hint: '您 nín = 당신 (你 nǐ의 존칭) → Nín hǎo! 안녕하세요!' },
@@ -254,7 +316,6 @@ const questions = [
   { id: 21, page: 2, cat: '최종탈출', bonus: true, type: 'text', q: '🔐 [보물상자 문제] 성탄 대문을 여는 마지막 주문! 중국 수도의 중국어 이름을 한어병음 철자로 쓰세요. (성조 없이, b로 시작)', ansList: ['beijing', 'běijīng', '北京'], ansDisplay: 'beijing / běijīng / 北京', hint: '중국의 수도는 베이징(北京 Běijīng)입니다.' }
 ];
 
-// URL 파라미터에서 교사 이메일 자동 로드
 const params = new URLSearchParams(window.location.search);
 if (params.get('teacher')) {
   document.getElementById('assignedTeacherEmail').value = params.get('teacher');
@@ -332,7 +393,6 @@ function buildShareUrl() {
   return u.toString();
 }
 
-// ★ QR 코드 생성 오류 완벽 해결 (이미지 API 기반, 길이 제한 없음)
 function generateQR() {
   const email = document.getElementById('teacherEmailInput').value.trim();
   if (!email) {
@@ -341,10 +401,10 @@ function generateQR() {
   }
   const shareUrl = buildShareUrl();
   document.getElementById('assignedTeacherEmail').value = email;
-
   const qrImgUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=' + encodeURIComponent(shareUrl);
   document.getElementById('qrImage').src = qrImgUrl;
   document.getElementById('shareUrlText').textContent = shareUrl;
+  document.getElementById('openResultSheetBtn').textContent = `📊 ${email.split('@')[0]} 결과 시트 바로가기`;
   document.getElementById('qrArea').style.display = 'block';
 }
 
@@ -355,6 +415,16 @@ function copyShareLink() {
 
 function normalize(s) {
   return (s || '').toString().trim().toLowerCase().replace(/\s+/g, '');
+}
+
+function showCert(sid, sname, score) {
+  document.getElementById('certStudentInfo').textContent = `${sid} ${sname}`;
+  document.getElementById('certScoreText').textContent = `점수: ${score} / ${questions.length}`;
+  document.getElementById('certDateText').textContent = new Date().toLocaleDateString('ko-KR');
+  document.getElementById('certModal').classList.add('show');
+}
+function closeCert() {
+  document.getElementById('certModal').classList.remove('show');
 }
 
 async function submitWorksheet() {
@@ -368,6 +438,7 @@ async function submitWorksheet() {
   }
 
   let score = 0;
+  let answeredCount = 0;
   const answersObj = {};
   questions.forEach(item => {
     let userVal = '';
@@ -378,9 +449,11 @@ async function submitWorksheet() {
         const idx = parseInt(checked.value, 10);
         userVal = item.opts[idx];
         isCorrect = (idx === item.ansIdx);
+        answeredCount++;
       }
     } else {
       userVal = document.getElementById(`q_${item.id}`).value.trim();
+      if (userVal) answeredCount++;
       const normUser = normalize(userVal);
       isCorrect = item.ansList.some(a => normalize(a) === normUser);
     }
@@ -391,10 +464,20 @@ async function submitWorksheet() {
   const banner = document.getElementById('resultBanner');
   banner.style.display = 'block';
   banner.innerHTML = `
-    <h3 style="margin:0 0 8px;">🎉 축하합니다! 성탄 대문을 열고 크리스마스 세계 여행을 마쳤습니다!</h3>
+    <h3 style="margin:0 0 8px;">🎉 제출 완료! (${answeredCount} / ${questions.length} 문항 응답)</h3>
     <p style="margin:0 0 6px;">圣诞快乐! Shèngdàn kuàilè! | <strong>${sid} ${sname}</strong> 점수: <strong>${score} / ${questions.length}</strong></p>
     <p id="sendStatus" style="margin:6px 0 0; font-size:0.9rem;">구글 시트로 결과를 전송하는 중...</p>
+    ${answeredCount >= 20 ? `<button class="btn btn-gold" style="margin-top:10px;" onclick="showCert('${sid}','${sname}',${score})">📜 인증서 다시 보기</button>` : ''}
   `;
+
+  if (answeredCount >= 20) {
+    showCert(sid, sname, score);
+  }
+
+  if (!DEFAULT_SCRIPT_URL || DEFAULT_SCRIPT_URL.indexOf('https://script.google.com/macros/s/AKfycbx40yRsT0kdQzXpVhE884joRc6qR-V-Oo7_Jre3_jhVppmqK9Ea6S9UR0R7ENSZarYF/exec') !== 0) {
+    document.getElementById('sendStatus').textContent = '⚠️ HTML 코드의 DEFAULT_SCRIPT_URL에 실제 /exec 전체 주소를 넣어주세요.';
+    return;
+  }
 
   const payload = {
     timestamp: new Date().toLocaleString('ko-KR'),
@@ -412,7 +495,7 @@ async function submitWorksheet() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-    document.getElementById('sendStatus').textContent = `✅ 교사(${temail || '담당교사'}) 시트 탭으로 결과가 전송되었습니다!`;
+    document.getElementById('sendStatus').textContent = `✅ 교사(${temail || '담당교사'})의 학급별 시트로 결과가 전송되었습니다!`;
   } catch (err) {
     document.getElementById('sendStatus').textContent = '⚠️ 전송 중 오류가 발생했습니다. 네트워크 상태를 확인해 주세요.';
   }
