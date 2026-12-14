@@ -294,7 +294,6 @@
 </div>
 
 <script>
-// ★ 데이터 완전 분리를 위해 특정 교사의 URL을 코드에 고정하지 않습니다.
 const questions = [
   { id: 1, page: 1, cat: '표현', type: 'text', q: "'너(你)'의 존칭어를 한어병음으로 쓰세요. (철자 3개)", ansList: ['nin', 'nín', '您'], ansDisplay: 'nin / nín / 您', hint: '您 nín = 당신 (你 nǐ의 존칭) → Nín hǎo! 안녕하세요!' },
   { id: 2, page: 1, cat: '국적', type: 'mc', q: "'Měiguó rén (meiguoren)'의 뜻은?", opts: ['미국인', '한국인', '일본인', '독일인'], ansIdx: 0, ansDisplay: '미국인', hint: '美国人 Měiguó rén 미국인 · 韩国人 Hánguó rén 한국인 · 日本人 Rìběn rén 일본인 · 德国人 Déguó rén 독일인' },
@@ -320,7 +319,7 @@ const questions = [
   { id: 21, page: 2, cat: '최종탈출', bonus: true, type: 'text', q: '🔐 [보물상자 문제] 성탄 대문을 여는 마지막 주문! 중국 수도의 중국어 이름을 한어병음 철자로 쓰세요. (성조 없이, b로 시작)', ansList: ['beijing', 'běijīng', '北京'], ansDisplay: 'beijing / běijīng / 北京', hint: '중국의 수도는 베이징(北京 Běijīng)입니다.' }
 ];
 
-// ★ URL 파라미터에서 해당 교사의 이메일과 본인 /exec URL 로드
+// URL 파라미터에서 해당 교사의 이메일과 본인 /exec URL 로드
 const params = new URLSearchParams(window.location.search);
 let currentTeacherScriptUrl = params.get('script') || '';
 if (params.get('teacher')) {
@@ -331,7 +330,7 @@ if (currentTeacherScriptUrl) {
   document.getElementById('scriptUrlInput').value = currentTeacherScriptUrl;
 }
 
-// ★ 객관식 보기 랜덤 셔플 함수 (학생마다 다르게 배치)
+// 객관식 보기 랜덤 셔플 함수 (학생마다 다르게 배치)
 function shuffleArray(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -351,7 +350,6 @@ function renderQuestions() {
     let inputHtml = '';
 
     if (item.type === 'mc') {
-      // 원래 보기와 정답 여부 쌍을 만들어 무작위로 섞음
       const indexedOpts = item.opts.map((text, idx) => ({
         text: text,
         isCorrect: (idx === item.ansIdx)
@@ -530,15 +528,26 @@ async function submitWorksheet() {
     answers: answersObj
   };
 
+  // 3. 스마트폰/PC 호환 전송 (text/plain + 실패 시 sendBeacon 백업)
+  const jsonBody = JSON.stringify(payload);
   try {
     await fetch(targetScriptUrl, {
       method: 'POST',
       mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: jsonBody,
+      keepalive: true
     });
-    document.getElementById('sendStatus').textContent = `✅ 담당 교사(${temail || '지정 교사'}) 전용 시트로 결과가 안전하게 전송되었습니다!`;
+    document.getElementById('sendStatus').textContent = `✅ 담당 교사(${temail || '지정 교사'}) 전용 시트로 결과가 전송되었습니다!`;
   } catch (err) {
+    try {
+      const blob = new Blob([jsonBody], { type: 'text/plain;charset=utf-8' });
+      const sent = navigator.sendBeacon(targetScriptUrl, blob);
+      if (sent) {
+        document.getElementById('sendStatus').textContent = `✅ 담당 교사(${temail || '지정 교사'}) 시트로 백업 전송되었습니다!`;
+        return;
+      }
+    } catch (e2) {}
     document.getElementById('sendStatus').textContent = '※ 시트 전송에 실패했지만, 위 [점수 인증서]는 정상 발급되었습니다.';
   }
 }
