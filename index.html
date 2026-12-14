@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>圣诞快乐! 크리스마스 세계 여행 탈출 - 온라인 활동지</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --red: #b91c1c;
+    --green: #166534;
+    --gold: #d97706;
+    --bg: #fdfaf5;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  input, textarea { user-select: text; -webkit-user-select: text; }
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: linear-gradient(135deg, #fef2f2 0%, #f0fdf4 100%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .container { max-width: 900px; margin: 20px auto; padding: 16px; }
+  .header-card {
+    background: linear-gradient(120deg, #991b1b, #14532d);
+    color: #fff; border-radius: 18px; padding: 24px 28px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap;
+  }
+  .header-card h1 { margin: 0 0 6px; font-size: 1.6rem; letter-spacing: -0.5px; }
+  .header-card p { margin: 0; font-size: 0.95rem; opacity: 0.92; }
+  .top-controls {
+    display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0;
+    justify-content: space-between; align-items: center;
+  }
+  .btn {
+    border: none; border-radius: 10px; padding: 9px 15px;
+    font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: scale(0.97); }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-gold { background: var(--gold); color: #fff; }
+  .btn-outline { background: #fff; color: var(--text); border: 1.5px solid #cbd5e1; }
+  .info-card, .teacher-panel {
+    background: var(--card); border-radius: 14px; padding: 18px 22px;
+    margin-bottom: 16px; border: 1px solid var(--border);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+  }
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; color: #374151; }
+  .field input {
+    width: 100%; padding: 9px 12px; border: 1.5px solid #d1d5db;
+    border-radius: 8px; font-size: 0.95rem;
+  }
+  .page-tabs { display: flex; gap: 10px; margin-bottom: 16px; }
+  .tab-btn {
+    flex: 1; padding: 12px; border-radius: 12px; border: 2px solid var(--green);
+    background: #fff; color: var(--green); font-weight: 800; font-size: 1rem; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--green); color: #fff; }
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+  .q-card {
+    background: var(--card); border-radius: 14px; padding: 18px 20px;
+    margin-bottom: 14px; border: 1px solid var(--border);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+    position: relative;
+  }
+  .q-card.bonus { border: 2px solid var(--gold); background: #fffbeb; }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 99px;
+    font-size: 0.78rem; font-weight: 700; background: #fee2e2; color: var(--red);
+  }
+  .badge-cat { background: #dcfce7; color: var(--green); margin-left: 4px; }
+  .q-title { font-size: 1.04rem; font-weight: 700; margin: 0 0 12px; line-height: 1.5; }
+  .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .opt-label {
+    display: flex; align-items: center; gap: 8px; padding: 9px 12px;
+    border: 1.5px solid #e5e7eb; border-radius: 10px; cursor: pointer; background: #fafafa;
+  }
+  .opt-label:hover { border-color: var(--green); background: #f0fdf4; }
+  .text-answer {
+    width: 100%; max-width: 360px; padding: 10px 12px;
+    border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.98rem;
+  }
+  .q-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .hint-box, .ans-box {
+    display: none; margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; line-height: 1.5;
+  }
+  .hint-box { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .ans-box { background: #dcfce7; color: #166534; border: 1px solid #86efac; font-weight: 700; }
+  .teacher-panel { display: none; border: 2px dashed var(--red); }
+  #qrcode { margin-top: 12px; display: inline-block; padding: 10px; background: #fff; border-radius: 10px; border: 1px solid #e5e7eb; }
+  .result-banner {
+    display: none; margin-top: 16px; padding: 18px; border-radius: 14px;
+    background: #ecfdf5; border: 2px solid var(--green); color: #065f46; text-align: center;
+  }
+  footer { text-align: center; margin: 28px 0 16px; font-size: 0.85rem; color: var(--muted); }
+  @media print {
+    .top-controls, .teacher-panel, .q-actions, .page-tabs, #submitArea { display: none !important; }
+    .page-section { display: block !important; page-break-after: always; }
+  }
+</style>
+</head>
+<body oncontextmenu="return false">
+
+<div class="container">
+  <!-- 헤더 & 일러스트 -->
+  <div class="header-card">
+    <div>
+      <h1>🎄 圣诞快乐! 크리스마스 세계 여행 탈출</h1>
+      <p>총 20문항 + 성탄 대문 최종 비밀번호 | 힌트·정답 확인 후 교사 구글 시트로 제출하세요.</p>
+    </div>
+    <!-- 크리스마스 트리 SVG 일러스트 -->
+    <svg width="78" height="78" viewBox="0 0 100 100" aria-label="크리스마스 트리">
+      <polygon points="50,8 22,42 36,42 16,72 84,72 64,42 78,42" fill="#22c55e"/>
+      <rect x="42" y="72" width="16" height="18" rx="2" fill="#78350f"/>
+      <circle cx="50" cy="10" r="6" fill="#facc15"/>
+      <circle cx="40" cy="36" r="4" fill="#ef4444"/>
+      <circle cx="62" cy="54" r="4" fill="#facc15"/>
+      <circle cx="34" cy="60" r="4" fill="#38bdf8"/>
+      <circle cx="55" cy="32" r="3.5" fill="#f472b6"/>
+    </svg>
+  </div>
+
+  <!-- 상단 유틸 버튼 -->
+  <div class="top-controls">
+    <div>
+      <button class="btn btn-outline" onclick="toggleTeacherPanel()">👩‍🏫 교사용 QR 배부 설정</button>
+      <button class="btn btn-outline" onclick="window.print()">🖨️ 인쇄 / PDF</button>
+    </div>
+    <div>
+      <button class="btn btn-gold" onclick="toggleAllHints()">💡 전체 힌트 보기/숨기기</button>
+      <button class="btn btn-red" onclick="toggleAllAnswers()">✅ 전체 정답 보기/숨기기</button>
+    </div>
+  </div>
+
+  <!-- 교사용 설정 패널 -->
+  <div id="teacherPanel" class="teacher-panel">
+    <h3 style="margin:0 0 10px; color:#991b1b;">👩‍🏫 교사용 배부 및 구글 시트 연동 설정</h3>
+    <div style="margin-bottom:12px; padding:10px 12px; background:#fef2f2; border-radius:10px; font-size:0.88rem; color:#7f1d1d;">
+      <strong>처음 사용하시는 선생님께:</strong> 아래 버튼으로 본인 구글 드라이브에 시트 사본을 복사한 뒤, <em>[확장 프로그램] → [Apps Script] → [배포] → [새 배포(웹 앱/모든 사용자)]</em>로 발급받은 URL을 입력하세요.
+    </div>
+    <div style="margin-bottom:14px;">
+      <a href="https://docs.google.com/spreadsheets/d/1MK6iaYAhTdJgVn0B11C8yy1H2ALGJcvtypdhwrcr64I/copy?usp=sharing" target="_blank" class="btn btn-gold">
+        📑 선생님용 결과 시트 사본 만들기
+      </a>
+    </div>
+    <div class="info-grid">
+      <div class="field">
+        <label>교사 이메일 (결과 수신/식별용)</label>
+        <input type="email" id="teacherEmailInput" placeholder="예: teacher@school.go.kr">
+      </div>
+      <div class="field">
+        <label>Google Apps Script 웹 앱 URL</label>
+        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+    </div>
+    <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-green" onclick="generateQR()">📲 학생 배부용 QR 코드 생성</button>
+      <button class="btn btn-outline" onclick="copyShareLink()">🔗 배부 링크 복사</button>
+    </div>
+    <div id="qrArea" style="margin-top:12px; display:none;">
+      <p style="margin:0 0 6px; font-size:0.88rem; font-weight:700;">아래 QR을 학생에게 보여주면 교사 이메일·시트 연동 정보가 자동 적용됩니다.</p>
+      <div id="qrcode"></div>
+      <div id="shareUrlText" style="margin-top:8px; font-size:0.8rem; color:#4b5563; word-break:break-all;"></div>
+    </div>
+  </div>
+
+  <!-- 학생 정보 입력 -->
+  <div class="info-card">
+    <div class="info-grid">
+      <div class="field">
+        <label>학번</label>
+        <input type="text" id="studentId" placeholder="예: 10101" required>
+      </div>
+      <div class="field">
+        <label>이름</label>
+        <input type="text" id="studentName" placeholder="예: 홍길동" required>
+      </div>
+      <div class="field">
+        <label>담당 교사 이메일 (QR 접속 시 자동 입력)</label>
+        <input type="email" id="assignedTeacherEmail" placeholder="선생님 이메일">
+      </div>
+    </div>
+  </div>
+
+  <!-- 페이지 탭 -->
+  <div class="page-tabs">
+    <button class="tab-btn active" id="tab1" onclick="showPage(1)">📄 1페이지 (1번 ~ 10번)</button>
+    <button class="tab-btn" id="tab2" onclick="showPage(2)">📄 2페이지 (11번 ~ 20번 + 최종 탈출)</button>
+  </div>
+
+  <!-- 1페이지 -->
+  <div id="page1" class="page-section active"></div>
+
+  <!-- 2페이지 -->
+  <div id="page2" class="page-section"></div>
+
+  <!-- 하단 페이지 이동 및 제출 -->
+  <div id="submitArea" class="info-card" style="text-align:center;">
+    <div style="margin-bottom:12px;">
+      <button class="btn btn-outline" onclick="showPage(1)">◀ 1페이지</button>
+      <button class="btn btn-outline" onclick="showPage(2)">2페이지 ▶</button>
+    </div>
+    <button class="btn btn-green" style="font-size:1.1rem; padding:13px 32px;" onclick="submitWorksheet()">
+      🚀 문제 제출하고 결과 전송하기
+    </button>
+    <div id="resultBanner" class="result-banner"></div>
+  </div>
+
+  <footer>
+    圣诞快乐! 크리스마스 세계 여행 탈출 온라인 활동지 · 개발자: 신윤기
+  </footer>
+</div>
+
+<script>
+const questions = [
+  { id: 1, page: 1, cat: '표현', type: 'text', q: "'너(你)'의 존칭어를 한어병음으로 쓰세요. (철자 3개)", ansList: ['nin', 'nín', '您'], ansDisplay: 'nin / nín / 您', hint: '您 nín = 당신 (你 nǐ의 존칭) → Nín hǎo! 안녕하세요!' },
+  { id: 2, page: 1, cat: '국적', type: 'mc', q: "'Měiguó rén (meiguoren)'의 뜻은?", opts: ['미국인', '한국인', '일본인', '독일인'], ansIdx: 0, ansDisplay: '미국인', hint: '美国人 Měiguó rén 미국인 · 韩国人 Hánguó rén 한국인 · 日本人 Rìběn rén 일본인 · 德国人 Déguó rén 독일인' },
+  { id: 3, page: 1, cat: '표현', type: 'mc', q: "'piàoliang (piaoliang)'의 뜻은?", opts: ['예쁘다', '비싸다', '싸다', '아프다'], ansIdx: 0, ansDisplay: '예쁘다', hint: '漂亮 piàoliang = 예쁘다. 贵 guì 비싸다. 便宜 piányi 싸다. 疼 téng 아프다' },
+  { id: 4, page: 1, cat: '문화', type: 'mc', q: "숫자 '520'의 숨은 의미는?", opts: ['사랑하다', '예쁘다', '미안하다', '고맙다'], ansIdx: 0, ansDisplay: '사랑하다', hint: '520 (wǔ èr líng)의 발음이 我爱你 (wǒ ài nǐ, 사랑해)와 비슷해요.' },
+  { id: 5, page: 1, cat: '숫자', type: 'mc', q: '숫자 9의 중국어 발음은?', opts: ['jiǔ', 'bā', 'shí', 'qī'], ansIdx: 0, ansDisplay: 'jiǔ', hint: '九 jiǔ 9 · 八 bā 8 · 十 shí 10 · 七 qī 7' },
+  { id: 6, page: 1, cat: '문화', type: 'text', q: "중국인이 이 숫자를 좋아하는 이유는 '돈을 벌다'라는 fā cái(发财)의 fā와 발음이 비슷하기 때문이다. 이 숫자는? (숫자로 쓰세요)", ansList: ['8', '八', '팔', 'ba', 'bā'], ansDisplay: '8 (八 / 팔 / bā)', hint: '八 bā(8)는 发财 fācái(돈을 벌다)의 发 fā와 발음이 비슷해서 중국인이 가장 좋아하는 숫자예요.' },
+  { id: 7, page: 1, cat: '문화', type: 'text', q: '중국인들은 연인 사이에 이 과일을 칼로 썰어 나누어 먹는 것을 꺼린다. 이 과일은?', ansList: ['배', '梨', 'li', 'lí'], ansDisplay: '배 (梨 / lí)', hint: "배를 나누다 分梨 fēn lí가 '헤어지다' 分离 fēnlí와 발음이 같아서 꺼려요." },
+  { id: 8, page: 1, cat: '표현', type: 'text', q: "'고맙습니다'를 한어병음 철자로 쓰세요. (성조 없이)", ansList: ['xiexie', 'xièxie', '谢谢'], ansDisplay: 'xiexie / xièxie / 谢谢', hint: '谢谢 Xièxie! → 대답 : 不客气 Bú kèqi!' },
+  { id: 9, page: 1, cat: '표현', type: 'mc', q: "'선생님'의 옳은 표기는?", opts: ['lǎoshī', 'rǎoshī', 'lǎosī', 'rǎosī'], ansIdx: 0, ansDisplay: 'lǎoshī', hint: '老师 lǎoshī = 선생님 → Lǎoshī hǎo! 선생님, 안녕하세요!' },
+  { id: 10, page: 1, cat: '표현', type: 'mc', q: "'piányi (pianyi)'의 뜻은?", opts: ['싸다', '비싸다', '1+1', '얼마'], ansIdx: 0, ansDisplay: '싸다', hint: '便宜 piányi = 싸다. 贵 guì 비싸다. 多少钱? Duōshao qián? 얼마예요?' },
+
+  { id: 11, page: 2, cat: '표현', type: 'mc', q: "'yuǎn bu yuǎn (yuan bu yuan)'의 뜻은?", opts: ['먼가요?', '피곤한가요?', '친한가요?', '비싼가요?'], ansIdx: 0, ansDisplay: '먼가요?', hint: '远 yuǎn = 멀다 → 远不远? 멀어요, 안 멀어요? (긍정 + 부정 의문문)' },
+  { id: 12, page: 2, cat: '표현', type: 'mc', q: "'Wǒ xiǎng dāng (wo xiang dang)' (나는 ~이 되고 싶어.) 뒤에 올 수 없는 말은?", opts: ['shǎguā', 'jǐngchá', 'lǎoshī', 'hùshi'], ansIdx: 0, ansDisplay: 'shǎguā', hint: "傻瓜 shǎguā는 '바보'라서 장래 희망으로 쓰지 않아요. 警察 jǐngchá 경찰 · 老师 lǎoshī 선생님 · 护士 hùshi 간호사" },
+  { id: 13, page: 2, cat: '표현', type: 'text', q: "'~할 수 있다(배워서 할 줄 알다)'의 중국어 한어병음은? (성조 없이, h로 시작)", ansList: ['hui', 'huì', '会'], ansDisplay: 'hui / huì / 会', hint: '会 huì = (배워서) ~할 수 있다 → Wǒ huì huáxuě. 나는 스키를 탈 수 있어.' },
+  { id: 14, page: 2, cat: '표현', type: 'mc', q: "'Nǐ duō dà? (ni duo da?)'가 묻는 것은?", opts: ['나이', '가격', '학년', '띠'], ansIdx: 0, ansDisplay: '나이', hint: '你多大? = 너 몇 살이야? (동년배에게 나이 묻기)' },
+  { id: 15, page: 2, cat: '표현', type: 'mc', q: "'전화번호'에 해당하는 중국어 발음이 옳게 배열된 것은?", opts: ['diànhuà hàomǎ', 'huàdiàn hàomǎ', 'diànhuà mǎhào', 'huàdiàn mǎhào'], ansIdx: 0, ansDisplay: 'diànhuà hàomǎ', hint: '电话 diànhuà 전화 + 号码 hàomǎ 번호 = 电话号码 전화번호' },
+  { id: 16, page: 2, cat: '표현', type: 'mc', q: "'당신은 어디에 있나요?'에 해당하는 중국어 표현은?", opts: ['Nǐ zài nǎr?', 'Nǐ zài shénme?', 'Nǐ zài ma?', 'Nǐ shì shéi?'], ansIdx: 0, ansDisplay: 'Nǐ zài nǎr?', hint: '在 zài ~에 있다. 哪儿 nǎr 어디 → 你在哪儿? 너 어디에 있어?' },
+  { id: 17, page: 2, cat: '동물', type: 'mc', q: "'xióngmāo (xiongmao)'의 뜻은?", opts: ['판다', '고양이', '토끼', '강아지'], ansIdx: 0, ansDisplay: '판다', hint: '熊猫 xióngmāo = 판다. 猫 māo 고양이 · 兔子 tùzi 토끼 · 小狗 xiǎogǒu 강아지' },
+  { id: 18, page: 2, cat: '문화', type: 'mc', q: '중국 우주정거장의 이름은?', opts: ['천궁 (天宫 Tiāngōng)', '옥토 (玉兔 Yùtù)', '선저우 (神舟 Shénzhōu)', "항아 (嫦娥 Cháng'é)"], ansIdx: 0, ansDisplay: '천궁 (天宫 Tiāngōng)', hint: '天宫 Tiāngōng(하늘의 궁전)은 우주정거장! 神舟 선저우는 유인 우주선, 嫦娥 창어(항아)는 달 탐사선, 玉兔 위투(옥토)는 달 탐사 로봇이에요.' },
+  { id: 19, page: 2, cat: '문화', type: 'text', q: '중국 스님들이 무술을 연마하는 유명한 절의 이름은?', ansList: ['소림사', '소림', '少林寺', 'shaolinsi', 'shaolin si', 'shàolínsì'], ansDisplay: '소림사 (少林寺 / Shàolínsì)', hint: '少林寺 Shàolínsì 소림사 - 허난성 숭산에 있는 절로, 소림 무술(少林功夫)로 유명해요.' },
+  { id: 20, page: 2, cat: '문화', type: 'mc', q: "'Shèngdàn kuàilè (shengdan kuai le)'와 관련 있는 명절은?", opts: ['크리스마스', '춘절', '국경절', '추석'], ansIdx: 0, ansDisplay: '크리스마스', hint: '圣诞快乐! Shèngdàn kuàilè! = 메리 크리스마스! (春节 춘절 · 国庆节 국경절 · 中秋节 추석)' },
+  { id: 21, page: 2, cat: '최종탈출', bonus: true, type: 'text', q: '🔐 [보물상자 문제] 성탄 대문을 여는 마지막 주문! 중국 수도의 중국어 이름을 한어병음 철자로 쓰세요. (성조 없이, b로 시작)', ansList: ['beijing', 'běijīng', '北京'], ansDisplay: 'beijing / běijīng / 北京', hint: '중국의 수도는 베이징(北京 Běijīng)입니다.' }
+];
+
+// URL 파라미터에서 교사 정보 로드
+const params = new URLSearchParams(window.location.search);
+let currentScriptUrl = params.get('script') || '';
+if (params.get('teacher')) {
+  document.getElementById('assignedTeacherEmail').value = params.get('teacher');
+  document.getElementById('teacherEmailInput').value = params.get('teacher');
+}
+if (currentScriptUrl) {
+  document.getElementById('scriptUrlInput').value = currentScriptUrl;
+}
+
+// 문항 렌더링
+function renderQuestions() {
+  const p1 = document.getElementById('page1');
+  const p2 = document.getElementById('page2');
+  p1.innerHTML = ''; p2.innerHTML = '';
+
+  questions.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'q-card' + (item.bonus ? ' bonus' : '');
+    let inputHtml = '';
+    if (item.type === 'mc') {
+      inputHtml = `<div class="options-grid">` + item.opts.map((opt, idx) =>
+        `<label class="opt-label"><input type="radio" name="q_${item.id}" value="${idx}"> <span>${idx + 1}. ${opt}</span></label>`
+      ).join('') + `</div>`;
+    } else {
+      inputHtml = `<input type="text" class="text-answer" id="q_${item.id}" placeholder="정답을 입력하세요">`;
+    }
+
+    card.innerHTML = `
+      <div class="q-meta">
+        <div>
+          <span class="badge">${item.bonus ? '최종 비밀번호' : item.id + '번'}</span>
+          <span class="badge badge-cat">${item.cat}</span>
+        </div>
+      </div>
+      <p class="q-title">${item.q}</p>
+      ${inputHtml}
+      <div class="q-actions">
+        <button class="btn btn-outline" style="padding:5px 10px; font-size:0.82rem;" onclick="toggleEl('hint_${item.id}')">💡 힌트 보기</button>
+        <button class="btn btn-outline" style="padding:5px 10px; font-size:0.82rem;" onclick="toggleEl('ans_${item.id}')">✅ 정답 보기</button>
+      </div>
+      <div id="hint_${item.id}" class="hint-box"><strong>힌트:</strong> ${item.hint}</div>
+      <div id="ans_${item.id}" class="ans-box"><strong>정답:</strong> ${item.ansDisplay}</div>
+    `;
+    (item.page === 1 ? p1 : p2).appendChild(card);
+  });
+}
+
+function showPage(num) {
+  document.getElementById('page1').classList.toggle('active', num === 1);
+  document.getElementById('page2').classList.toggle('active', num === 2);
+  document.getElementById('tab1').classList.toggle('active', num === 1);
+  document.getElementById('tab2').classList.toggle('active', num === 2);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleEl(id) {
+  const el = document.getElementById(id);
+  el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+}
+let allHintsOpen = false, allAnsOpen = false;
+function toggleAllHints() {
+  allHintsOpen = !allHintsOpen;
+  document.querySelectorAll('.hint-box').forEach(el => el.style.display = allHintsOpen ? 'block' : 'none');
+}
+function toggleAllAnswers() {
+  allAnsOpen = !allAnsOpen;
+  document.querySelectorAll('.ans-box').forEach(el => el.style.display = allAnsOpen ? 'block' : 'none');
+}
+function toggleTeacherPanel() {
+  const p = document.getElementById('teacherPanel');
+  p.style.display = (p.style.display === 'block') ? 'none' : 'block';
+}
+
+function buildShareUrl() {
+  const base = window.location.href.split('?')[0];
+  const email = document.getElementById('teacherEmailInput').value.trim();
+  const script = document.getElementById('scriptUrlInput').value.trim();
+  const u = new URL(base);
+  if (email) u.searchParams.set('teacher', email);
+  if (script) u.searchParams.set('script', script);
+  return u.toString();
+}
+
+function generateQR() {
+  const email = document.getElementById('teacherEmailInput').value.trim();
+  if (!email) { alert('교사 이메일을 먼저 입력하세요.'); return; }
+  const shareUrl = buildShareUrl();
+  document.getElementById('assignedTeacherEmail').value = email;
+  currentScriptUrl = document.getElementById('scriptUrlInput').value.trim();
+  const qrBox = document.getElementById('qrcode');
+  qrBox.innerHTML = '';
+  new QRCode(qrBox, { text: shareUrl, width: 180, height: 180 });
+  document.getElementById('shareUrlText').textContent = shareUrl;
+  document.getElementById('qrArea').style.display = 'block';
+}
+
+function copyShareLink() {
+  const shareUrl = buildShareUrl();
+  navigator.clipboard.writeText(shareUrl).then(() => alert('배부 링크가 복사되었습니다!'));
+}
+
+function normalize(s) {
+  return (s || '').toString().trim().toLowerCase().replace(/\s+/g, '');
+}
+
+async function submitWorksheet() {
+  const sid = document.getElementById('studentId').value.trim();
+  const sname = document.getElementById('studentName').value.trim();
+  const temail = document.getElementById('assignedTeacherEmail').value.trim();
+  const scriptUrl = currentScriptUrl || document.getElementById('scriptUrlInput').value.trim();
+
+  if (!sid || !sname) {
+    alert('학번과 이름을 모두 입력해 주세요.');
+    return;
+  }
+
+  let score = 0;
+  const answersObj = {};
+  questions.forEach(item => {
+    let userVal = '';
+    let isCorrect = false;
+    if (item.type === 'mc') {
+      const checked = document.querySelector(`input[name="q_${item.id}"]:checked`);
+      if (checked) {
+        const idx = parseInt(checked.value, 10);
+        userVal = item.opts[idx];
+        isCorrect = (idx === item.ansIdx);
+      }
+    } else {
+      userVal = document.getElementById(`q_${item.id}`).value.trim();
+      const normUser = normalize(userVal);
+      isCorrect = item.ansList.some(a => normalize(a) === normUser);
+    }
+    if (isCorrect) score++;
+    answersObj[`Q${item.id}`] = userVal || '(미응답)';
+  });
+
+  const banner = document.getElementById('resultBanner');
+  banner.style.display = 'block';
+  banner.innerHTML = `
+    <h3 style="margin:0 0 8px;">🎉 축하합니다! 성탄 대문을 열고 크리스마스 세계 여행을 마쳤습니다!</h3>
+    <p style="margin:0 0 6px;">圣诞快乐! Shèngdàn kuàilè! | <strong>${sid} ${sname}</strong> 점수: <strong>${score} / ${questions.length}</strong></p>
+    <p id="sendStatus" style="margin:6px 0 0; font-size:0.9rem;">데이터 전송 상태를 확인하는 중...</p>
+  `;
+
+  if (!scriptUrl) {
+    document.getElementById('sendStatus').textContent = '※ 구글 앱스 스크립트 URL이 설정되지 않아 로컬 채점만 완료되었습니다. 교사용 설정에서 URL을 입력해 주세요.';
+    return;
+  }
+
+  const payload = {
+    timestamp: new Date().toLocaleString('ko-KR'),
+    teacherEmail: temail,
+    studentId: sid,
+    studentName: sname,
+    score: `${score}/${questions.length}`,
+    answers: answersObj
+  };
+
+  try {
+    await fetch(scriptUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    document.getElementById('sendStatus').textContent = `✅ 교사(${temail || '담당교사'})의 구글 시트로 결과가 전송되었습니다!`;
+  } catch (err) {
+    document.getElementById('sendStatus').textContent = '⚠️ 전송 중 오류가 발생했습니다. 네트워크 또는 스크립트 배포 권한을 확인해 주세요.';
+  }
+}
+
+renderQuestions();
+</script>
+</body>
+</html>
