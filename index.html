@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>圣诞快乐! 크리스마스 세계 여행 탈출 - 온라인 활동지</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   :root {
     --red: #b91c1c;
@@ -101,7 +100,14 @@
   .hint-box { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
   .ans-box { background: #dcfce7; color: #166534; border: 1px solid #86efac; font-weight: 700; }
   .teacher-panel { display: none; border: 2px dashed var(--red); }
-  #qrcode { margin-top: 12px; display: inline-block; padding: 10px; background: #fff; border-radius: 10px; border: 1px solid #e5e7eb; }
+  .qr-wrapper {
+    margin-top: 14px; display: none; text-align: center;
+    padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #cbd5e1;
+  }
+  .qr-wrapper img {
+    width: 200px; height: 200px; padding: 8px; background: #fff;
+    border-radius: 10px; border: 1px solid #e5e7eb; display: inline-block;
+  }
   .result-banner {
     display: none; margin-top: 16px; padding: 18px; border-radius: 14px;
     background: #ecfdf5; border: 2px solid var(--green); color: #065f46; text-align: center;
@@ -122,7 +128,6 @@
       <h1>🎄 圣诞快乐! 크리스마스 세계 여행 탈출</h1>
       <p>총 20문항 + 성탄 대문 최종 비밀번호 | 힌트·정답 확인 후 교사 구글 시트로 제출하세요.</p>
     </div>
-    <!-- 크리스마스 트리 SVG 일러스트 -->
     <svg width="78" height="78" viewBox="0 0 100 100" aria-label="크리스마스 트리">
       <polygon points="50,8 22,42 36,42 16,72 84,72 64,42 78,42" fill="#22c55e"/>
       <rect x="42" y="72" width="16" height="18" rx="2" fill="#78350f"/>
@@ -146,35 +151,32 @@
     </div>
   </div>
 
-  <!-- 교사용 설정 패널 -->
+  <!-- 교사용 설정 패널 (exec 입력 제거!) -->
   <div id="teacherPanel" class="teacher-panel">
-    <h3 style="margin:0 0 10px; color:#991b1b;">👩‍🏫 교사용 배부 및 구글 시트 연동 설정</h3>
+    <h3 style="margin:0 0 10px; color:#991b1b;">👩‍🏫 교사용 간편 배부 (이메일만 입력!)</h3>
     <div style="margin-bottom:12px; padding:10px 12px; background:#fef2f2; border-radius:10px; font-size:0.88rem; color:#7f1d1d;">
-      <strong>처음 사용하시는 선생님께:</strong> 아래 버튼으로 본인 구글 드라이브에 시트 사본을 복사한 뒤, <em>[확장 프로그램] → [Apps Script] → [배포] → [새 배포(웹 앱/모든 사용자)]</em>로 발급받은 URL을 입력하세요.
+      다른 선생님들도 별도의 <code>exec</code> 주소나 스크립트 설정 없이 <strong>본인 구글 이메일만 입력</strong>하고 QR을 생성하면 됩니다.<br>
+      학생이 제출하면 아래 시트(사본 복사 가능)에 선생님 이메일별 탭이 자동으로 생성되어 결과가 모입니다.
     </div>
     <div style="margin-bottom:14px;">
       <a href="https://docs.google.com/spreadsheets/d/1MK6iaYAhTdJgVn0B11C8yy1H2ALGJcvtypdhwrcr64I/copy?usp=sharing" target="_blank" class="btn btn-gold">
         📑 선생님용 결과 시트 사본 만들기
       </a>
     </div>
-    <div class="info-grid">
-      <div class="field">
-        <label>교사 이메일 (결과 수신/식별용)</label>
-        <input type="email" id="teacherEmailInput" placeholder="예: teacher@school.go.kr">
-      </div>
-      <div class="field">
-        <label>Google Apps Script 웹 앱 URL</label>
-        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
-      </div>
+    <div class="field" style="max-width:420px;">
+      <label>교사 구글 이메일</label>
+      <input type="email" id="teacherEmailInput" placeholder="예: nchina9@gmail.com">
     </div>
     <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
       <button class="btn btn-green" onclick="generateQR()">📲 학생 배부용 QR 코드 생성</button>
       <button class="btn btn-outline" onclick="copyShareLink()">🔗 배부 링크 복사</button>
     </div>
-    <div id="qrArea" style="margin-top:12px; display:none;">
-      <p style="margin:0 0 6px; font-size:0.88rem; font-weight:700;">아래 QR을 학생에게 보여주면 교사 이메일·시트 연동 정보가 자동 적용됩니다.</p>
-      <div id="qrcode"></div>
-      <div id="shareUrlText" style="margin-top:8px; font-size:0.8rem; color:#4b5563; word-break:break-all;"></div>
+    <div id="qrArea" class="qr-wrapper">
+      <p style="margin:0 0 10px; font-size:0.92rem; font-weight:700; color:#166534;">
+        아래 QR 코드를 학생들에게 스캔하게 하세요!
+      </p>
+      <img id="qrImage" src="" alt="학생 배부용 QR 코드">
+      <div id="shareUrlText" style="margin-top:10px; font-size:0.82rem; color:#4b5563; word-break:break-all;"></div>
     </div>
   </div>
 
@@ -202,13 +204,11 @@
     <button class="tab-btn" id="tab2" onclick="showPage(2)">📄 2페이지 (11번 ~ 20번 + 최종 탈출)</button>
   </div>
 
-  <!-- 1페이지 -->
+  <!-- 1페이지 / 2페이지 -->
   <div id="page1" class="page-section active"></div>
-
-  <!-- 2페이지 -->
   <div id="page2" class="page-section"></div>
 
-  <!-- 하단 페이지 이동 및 제출 -->
+  <!-- 하단 제출 -->
   <div id="submitArea" class="info-card" style="text-align:center;">
     <div style="margin-bottom:12px;">
       <button class="btn btn-outline" onclick="showPage(1)">◀ 1페이지</button>
@@ -226,6 +226,9 @@
 </div>
 
 <script>
+// ★ 선생님(신윤기 선생님)의 Google Apps Script 웹 앱 URL을 아래에 한 번만 넣어주세요!
+const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx40yRsT0kdQ.../exec';
+
 const questions = [
   { id: 1, page: 1, cat: '표현', type: 'text', q: "'너(你)'의 존칭어를 한어병음으로 쓰세요. (철자 3개)", ansList: ['nin', 'nín', '您'], ansDisplay: 'nin / nín / 您', hint: '您 nín = 당신 (你 nǐ의 존칭) → Nín hǎo! 안녕하세요!' },
   { id: 2, page: 1, cat: '국적', type: 'mc', q: "'Měiguó rén (meiguoren)'의 뜻은?", opts: ['미국인', '한국인', '일본인', '독일인'], ansIdx: 0, ansDisplay: '미국인', hint: '美国人 Měiguó rén 미국인 · 韩国人 Hánguó rén 한국인 · 日本人 Rìběn rén 일본인 · 德国人 Déguó rén 독일인' },
@@ -251,18 +254,13 @@ const questions = [
   { id: 21, page: 2, cat: '최종탈출', bonus: true, type: 'text', q: '🔐 [보물상자 문제] 성탄 대문을 여는 마지막 주문! 중국 수도의 중국어 이름을 한어병음 철자로 쓰세요. (성조 없이, b로 시작)', ansList: ['beijing', 'běijīng', '北京'], ansDisplay: 'beijing / běijīng / 北京', hint: '중국의 수도는 베이징(北京 Běijīng)입니다.' }
 ];
 
-// URL 파라미터에서 교사 정보 로드
+// URL 파라미터에서 교사 이메일 자동 로드
 const params = new URLSearchParams(window.location.search);
-let currentScriptUrl = params.get('script') || '';
 if (params.get('teacher')) {
   document.getElementById('assignedTeacherEmail').value = params.get('teacher');
   document.getElementById('teacherEmailInput').value = params.get('teacher');
 }
-if (currentScriptUrl) {
-  document.getElementById('scriptUrlInput').value = currentScriptUrl;
-}
 
-// 문항 렌더링
 function renderQuestions() {
   const p1 = document.getElementById('page1');
   const p2 = document.getElementById('page2');
@@ -329,22 +327,23 @@ function toggleTeacherPanel() {
 function buildShareUrl() {
   const base = window.location.href.split('?')[0];
   const email = document.getElementById('teacherEmailInput').value.trim();
-  const script = document.getElementById('scriptUrlInput').value.trim();
   const u = new URL(base);
   if (email) u.searchParams.set('teacher', email);
-  if (script) u.searchParams.set('script', script);
   return u.toString();
 }
 
+// ★ QR 코드 생성 오류 완벽 해결 (이미지 API 기반, 길이 제한 없음)
 function generateQR() {
   const email = document.getElementById('teacherEmailInput').value.trim();
-  if (!email) { alert('교사 이메일을 먼저 입력하세요.'); return; }
+  if (!email) {
+    alert('교사 이메일을 먼저 입력하세요.');
+    return;
+  }
   const shareUrl = buildShareUrl();
   document.getElementById('assignedTeacherEmail').value = email;
-  currentScriptUrl = document.getElementById('scriptUrlInput').value.trim();
-  const qrBox = document.getElementById('qrcode');
-  qrBox.innerHTML = '';
-  new QRCode(qrBox, { text: shareUrl, width: 180, height: 180 });
+
+  const qrImgUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=' + encodeURIComponent(shareUrl);
+  document.getElementById('qrImage').src = qrImgUrl;
   document.getElementById('shareUrlText').textContent = shareUrl;
   document.getElementById('qrArea').style.display = 'block';
 }
@@ -362,7 +361,6 @@ async function submitWorksheet() {
   const sid = document.getElementById('studentId').value.trim();
   const sname = document.getElementById('studentName').value.trim();
   const temail = document.getElementById('assignedTeacherEmail').value.trim();
-  const scriptUrl = currentScriptUrl || document.getElementById('scriptUrlInput').value.trim();
 
   if (!sid || !sname) {
     alert('학번과 이름을 모두 입력해 주세요.');
@@ -395,13 +393,8 @@ async function submitWorksheet() {
   banner.innerHTML = `
     <h3 style="margin:0 0 8px;">🎉 축하합니다! 성탄 대문을 열고 크리스마스 세계 여행을 마쳤습니다!</h3>
     <p style="margin:0 0 6px;">圣诞快乐! Shèngdàn kuàilè! | <strong>${sid} ${sname}</strong> 점수: <strong>${score} / ${questions.length}</strong></p>
-    <p id="sendStatus" style="margin:6px 0 0; font-size:0.9rem;">데이터 전송 상태를 확인하는 중...</p>
+    <p id="sendStatus" style="margin:6px 0 0; font-size:0.9rem;">구글 시트로 결과를 전송하는 중...</p>
   `;
-
-  if (!scriptUrl) {
-    document.getElementById('sendStatus').textContent = '※ 구글 앱스 스크립트 URL이 설정되지 않아 로컬 채점만 완료되었습니다. 교사용 설정에서 URL을 입력해 주세요.';
-    return;
-  }
 
   const payload = {
     timestamp: new Date().toLocaleString('ko-KR'),
@@ -413,15 +406,15 @@ async function submitWorksheet() {
   };
 
   try {
-    await fetch(scriptUrl, {
+    await fetch(DEFAULT_SCRIPT_URL, {https://script.google.com/macros/s/AKfycbx40yRsT0kdQzXpVhE884joRc6qR-V-Oo7_Jre3_jhVppmqK9Ea6S9UR0R7ENSZarYF/exec)
       method: 'POST',
       mode: 'no-cors',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-    document.getElementById('sendStatus').textContent = `✅ 교사(${temail || '담당교사'})의 구글 시트로 결과가 전송되었습니다!`;
+    document.getElementById('sendStatus').textContent = `✅ 교사(${temail || '담당교사'}) 시트 탭으로 결과가 전송되었습니다!`;
   } catch (err) {
-    document.getElementById('sendStatus').textContent = '⚠️ 전송 중 오류가 발생했습니다. 네트워크 또는 스크립트 배포 권한을 확인해 주세요.';
+    document.getElementById('sendStatus').textContent = '⚠️ 전송 중 오류가 발생했습니다. 네트워크 상태를 확인해 주세요.';
   }
 }
 
